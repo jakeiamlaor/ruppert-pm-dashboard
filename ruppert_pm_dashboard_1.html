@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruppert PM Approval Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #181c26;
+  --surface2: #1f2535;
+  --border: #2a3045;
+  --accent: #f5a623;
+  --accent2: #e8541a;
+  --text: #e8eaf0;
+  --muted: #7a8299;
+  --green: #2ecc71;
+  --red: #e74c3c;
+  --blue: #3b82f6;
+  --yellow: #f5a623;
+  --purple: #9b59b6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; font-size: 14px; min-height: 100vh; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #0f1117 0%, #1a1f2e 100%);
+  border-bottom: 2px solid var(--accent);
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px; position: sticky; top: 0; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 22px; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; }
+.logo span { color: var(--text); }
+.header-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); border-left: 1px solid var(--border); padding-left: 16px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.stat-pill { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; }
+.stat-pill.pending { background: rgba(245,166,35,0.15); color: var(--yellow); }
+.stat-pill.approved { background: rgba(46,204,113,0.15); color: var(--green); }
+.stat-pill.rejected { background: rgba(231,76,60,0.15); color: var(--red); }
+
+/* TABS */
+.tabs-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; }
+.tab { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; padding: 14px 20px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; transition: all 0.15s; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--border); color: var(--muted); font-size: 10px; font-weight: 700; width: 18px; height: 18px; border-radius: 9px; margin-left: 6px; }
+.tab.active .tab-badge { background: var(--accent); color: #000; }
+
+/* CONTENT */
+.content { padding: 24px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* BUTTONS */
+.btn { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; padding: 7px 16px; border: none; border-radius: 3px; cursor: pointer; transition: all 0.15s; }
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { background: #ffb93a; }
+.btn-green { background: var(--green); color: #000; }
+.btn-green:hover { background: #27ae60; }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #c0392b; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+.btn-purple { background: var(--purple); color: #fff; }
+.btn-purple:hover { background: #8e44ad; }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* FORM */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-full { grid-column: 1 / -1; }
+.form-group label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 6px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 3px;
+  padding: 8px 12px; color: var(--text); font-family: 'Barlow', sans-serif; font-size: 13px;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--accent); }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--muted); }
+.form-textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+.form-select option { background: var(--surface2); }
+
+/* SECTION CARD */
+.section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+.section-header { background: var(--surface2); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.section-body { padding: 16px; }
+
+/* AI PIPELINE */
+.pipeline-steps { display: flex; align-items: center; gap: 0; margin-bottom: 20px; }
+.pipeline-step { flex: 1; text-align: center; padding: 12px 8px; border-radius: 3px; border: 1px solid var(--border); background: var(--surface); position: relative; transition: all 0.2s; }
+.pipeline-step.active { border-color: var(--accent); background: rgba(245,166,35,0.06); }
+.pipeline-step.done { border-color: var(--green); background: rgba(46,204,113,0.06); }
+.pipeline-step.error { border-color: var(--red); background: rgba(231,76,60,0.06); }
+.pipeline-arrow { color: var(--border); font-size: 18px; padding: 0 8px; flex-shrink: 0; }
+.step-num { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 2px; }
+.step-label { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text); display: block; }
+.step-status { font-size: 11px; color: var(--muted); margin-top: 3px; display: block; }
+.pipeline-step.active .step-status { color: var(--yellow); }
+.pipeline-step.done .step-status { color: var(--green); }
+.pipeline-step.error .step-status { color: var(--red); }
+
+/* SPINNER */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(245,166,35,0.3); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+
+/* DRAFT PREVIEW */
+.draft-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; padding: 16px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; font-family: 'Barlow', sans-serif; color: var(--text); min-height: 80px; }
+.draft-box.empty { color: var(--muted); font-style: italic; }
+
+/* FLAGS */
+.flags-list { display: flex; flex-direction: column; gap: 8px; }
+.flag-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 3px; font-size: 13px; line-height: 1.4; }
+.flag-item.fail { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.2); color: #f1948a; }
+.flag-item.warn { background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.2); color: var(--yellow); }
+.flag-item.pass { background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.2); color: var(--green); }
+.flag-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.flag-text { flex: 1; }
+.flag-code { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.7; display: block; margin-top: 2px; }
+
+/* APPROVE / REJECT ACTIONS */
+.action-bar { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--surface2); border-top: 1px solid var(--border); }
+.action-spacer { flex: 1; }
+.reject-note-wrap { display: none; padding: 0 16px 16px; background: var(--surface2); border-top: 1px solid var(--border); }
+.reject-note-wrap.open { display: block; }
+
+/* QUEUE TABLE */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: var(--surface2); }
+th { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(245,166,35,0.03); }
+.badge { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; }
+.badge-pending { background: rgba(245,166,35,0.15); color: var(--yellow); }
+.badge-approved { background: rgba(46,204,113,0.15); color: var(--green); }
+.badge-rejected { background: rgba(231,76,60,0.15); color: var(--red); }
+.badge-daily { background: rgba(59,130,246,0.15); color: var(--blue); }
+.badge-rfi { background: rgba(155,89,182,0.15); color: var(--purple); }
+.badge-alert { background: rgba(232,84,26,0.15); color: var(--accent2); }
+.badge-pass { background: rgba(46,204,113,0.15); color: var(--green); }
+.badge-flagged { background: rgba(231,76,60,0.15); color: var(--red); }
+
+.doc-type-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 6px; border-radius: 2px; margin-right: 6px; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
+.empty-state .empty-icon { font-size: 32px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+
+/* DETAIL MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; width: 720px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.modal-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
+.modal-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 0 4px; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 20px; }
+.meta-row { display: flex; gap: 24px; margin-bottom: 16px; flex-wrap: wrap; }
+.meta-item label { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 3px; }
+.meta-item span { font-size: 13px; color: var(--text); }
+
+/* RULES PANEL */
+.rules-panel { margin-top: 16px; }
+.rules-panel h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.rule-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(42,48,69,0.5); font-size: 13px; }
+.rule-row:last-child { border-bottom: none; }
+.rule-check { font-size: 14px; flex-shrink: 0; }
+
+/* TOOLTIP / HELP */
+.help-text { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface2); border: 1px solid var(--accent); border-radius: 4px; padding: 10px 20px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 1px; color: var(--text); z-index: 999; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* RULE CONFIG */
+.rule-config-list { display: flex; flex-direction: column; gap: 8px; }
+.rule-config-item { display: flex; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; padding: 8px 12px; }
+.rule-config-item input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; flex-shrink: 0; }
+.rule-config-item label { flex: 1; font-size: 13px; cursor: pointer; }
+.rule-config-item .rule-severity { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 2px 7px; border-radius: 2px; flex-shrink: 0; }
+.sev-fail { background: rgba(231,76,60,0.15); color: var(--red); }
+.sev-warn { background: rgba(245,166,35,0.15); color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">Ruppert <span>PM</span></div>
+    <div class="header-tag">Approval Dashboard · Truckee CA</div>
+  </div>
+  <div class="header-right">
+    <span class="stat-pill pending" id="hdr-pending">0 Pending</span>
+    <span class="stat-pill approved" id="hdr-approved">0 Approved</span>
+    <span class="stat-pill rejected" id="hdr-rejected">0 Rejected</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <div class="tab active" data-tab="compose" onclick="switchTab('compose')">
+    New Document <span class="tab-badge" id="badge-compose">1</span>
+  </div>
+  <div class="tab" data-tab="queue" onclick="switchTab('queue')">
+    Review Queue <span class="tab-badge" id="badge-queue">0</span>
+  </div>
+  <div class="tab" data-tab="history" onclick="switchTab('history')">
+    History <span class="tab-badge" id="badge-history">0</span>
+  </div>
+  <div class="tab" data-tab="rules" onclick="switchTab('rules')">
+    Rules Config
+  </div>
+</div>
+
+<!-- ===================== TAB: COMPOSE ===================== -->
+<div class="content">
+<div class="tab-panel active" id="panel-compose">
+
+  <!-- Pipeline status bar -->
+  <div class="pipeline-steps">
+    <div class="pipeline-step" id="step-input">
+      <span class="step-num">Step 1</span>
+      <span class="step-label">Input</span>
+      <span class="step-status">Fill form below</span>
+    </div>
+    <div class="pipeline-arrow">›</div>
+    <div class="pipeline-step" id="step-draft">
+      <span class="step-num">Step 2</span>
+      <span class="step-label">Draft</span>
+      <span class="step-status">Waiting</span>
+    </div>
+    <div class="pipeline-arrow">›</div>
+    <div class="pipeline-step" id="step-rules">
+      <span class="step-num">Step 3</span>
+      <span class="step-label">Rules Check</span>
+      <span class="step-status">Waiting</span>
+    </div>
+    <div class="pipeline-arrow">›</div>
+    <div class="pipeline-step" id="step-review">
+      <span class="step-num">Step 4</span>
+      <span class="step-label">Review</span>
+      <span class="step-status">Waiting</span>
+    </div>
+  </div>
+
+  <!-- INPUT FORM -->
+  <div class="section-card" id="form-section">
+    <div class="section-header">
+      <span class="section-title">Field Input</span>
+      <button class="btn btn-ghost btn-sm" onclick="clearForm()">Clear</button>
+    </div>
+    <div class="section-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Document Type</label>
+          <select class="form-select" id="doc-type">
+            <option value="Daily Log">Daily Log</option>
+            <option value="RFI">RFI — Request for Information</option>
+            <option value="Compliance Alert">Compliance Alert</option>
+            <option value="NCR">NCR — Non-Conformance Report</option>
+            <option value="Safety Observation">Safety Observation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Job Number / Name</label>
+          <input class="form-input" id="job-number" type="text" placeholder="e.g. RUP-2025-014 · Tahoe City Storm Drain">
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input class="form-input" id="doc-date" type="date">
+        </div>
+        <div class="form-group">
+          <label>Submitted By</label>
+          <input class="form-input" id="submitted-by" type="text" placeholder="e.g. Jak S. — Field Coordinator">
+        </div>
+        <div class="form-group form-full">
+          <label>Field Note</label>
+          <textarea class="form-textarea" id="field-note" placeholder="Paste field note, voice transcript, or crew report here. Be as raw as needed — Claude will format it.&#10;&#10;Example: crew poured footing 3 today. weather 42F overcast. concrete truck from table mountain 7am 4 loads. inspector smith on site signed off. noticed rebar spacing off on grid D maybe 4 inches not 6 check drawings tom. no incidents."></textarea>
+          <p class="help-text">Raw notes are fine. Claude formats into proper doc structure. The more detail you include, the better the output.</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-primary" id="run-btn" onclick="runPipeline()">▶ Run AI Pipeline</button>
+        <span id="run-status" style="font-size:12px; color:var(--muted);"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAFT OUTPUT (hidden until generated) -->
+  <div class="section-card" id="draft-section" style="display:none;">
+    <div class="section-header">
+      <span class="section-title">Step 2 — AI Draft</span>
+      <span id="draft-model-label" style="font-size:11px; color:var(--muted); font-family:'Barlow Condensed',sans-serif; letter-spacing:1px;">claude-sonnet-4</span>
+    </div>
+    <div class="section-body">
+      <div class="draft-box" id="draft-output">Generating…</div>
+    </div>
+  </div>
+
+  <!-- RULES CHECK (hidden until run) -->
+  <div class="section-card" id="rules-section" style="display:none;">
+    <div class="section-header">
+      <span class="section-title">Step 3 — Rules Check</span>
+      <span id="rules-result-badge"></span>
+    </div>
+    <div class="section-body">
+      <div class="flags-list" id="flags-list"></div>
+    </div>
+  </div>
+
+  <!-- APPROVE / REJECT ACTIONS (hidden until rules done) -->
+  <div class="section-card" id="action-section" style="display:none;">
+    <div class="action-bar">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:4px;">Disposition</div>
+        <div id="action-summary" style="font-size:13px; color:var(--text);"></div>
+      </div>
+      <div class="action-spacer"></div>
+      <button class="btn btn-ghost" onclick="toggleRejectNote()">✕ Reject + Note</button>
+      <button class="btn btn-green" id="approve-btn" onclick="approveDoc()">✓ Approve → Queue</button>
+    </div>
+    <div class="reject-note-wrap" id="reject-wrap">
+      <div class="form-group" style="margin-top:12px;">
+        <label>Rejection Reason / Revision Instructions</label>
+        <textarea class="form-textarea" id="reject-note" placeholder="Explain what needs to change. This note will be saved with the rejected document." style="min-height:70px;"></textarea>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-danger" onclick="rejectDoc()">Confirm Reject</button>
+        <button class="btn btn-ghost" onclick="toggleRejectNote()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /panel-compose -->
+
+<!-- ===================== TAB: QUEUE ===================== -->
+<div class="tab-panel" id="panel-queue">
+  <div class="toolbar" style="display:flex; gap:12px; margin-bottom:16px;">
+    <select class="form-select" id="queue-filter" style="width:160px;" onchange="renderQueue()">
+      <option value="all">All types</option>
+      <option value="Daily Log">Daily Log</option>
+      <option value="RFI">RFI</option>
+      <option value="Compliance Alert">Compliance Alert</option>
+      <option value="NCR">NCR</option>
+      <option value="Safety Observation">Safety Observation</option>
+    </select>
+    <div style="flex:1;"></div>
+    <button class="btn btn-ghost btn-sm" onclick="exportQueueCSV()">⬇ Export CSV</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Job</th>
+          <th>By</th>
+          <th>Flags</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="queue-tbody"></tbody>
+    </table>
+    <div class="empty-state" id="queue-empty" style="display:none;">
+      <div class="empty-icon">📋</div>
+      <p>No documents in queue</p>
+      <p style="margin-top:6px; font-size:11px; opacity:0.5;">Approved docs appear here pending filing</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB: HISTORY ===================== -->
+<div class="tab-panel" id="panel-history">
+  <div class="toolbar" style="display:flex; gap:12px; margin-bottom:16px;">
+    <select class="form-select" id="hist-filter" style="width:160px;" onchange="renderHistory()">
+      <option value="all">All statuses</option>
+      <option value="Approved">Approved</option>
+      <option value="Rejected">Rejected</option>
+    </select>
+    <div style="flex:1;"></div>
+    <button class="btn btn-ghost btn-sm" onclick="exportHistoryCSV()">⬇ Export CSV</button>
+    <button class="btn btn-danger btn-sm" onclick="clearHistory()">Clear History</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Job</th>
+          <th>Status</th>
+          <th>Flags</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="history-tbody"></tbody>
+    </table>
+    <div class="empty-state" id="history-empty" style="display:none;">
+      <div class="empty-icon">🗂</div>
+      <p>No history yet</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TAB: RULES ===================== -->
+<div class="tab-panel" id="panel-rules">
+  <div class="section-card">
+    <div class="section-header">
+      <span class="section-title">Compliance Rules</span>
+      <span style="font-size:11px; color:var(--muted); font-family:'Barlow Condensed',sans-serif; letter-spacing:1px;">Checked by Claude on every document</span>
+    </div>
+    <div class="section-body">
+      <p class="help-text" style="margin-bottom:16px;">Toggle rules on/off. Severity = FAIL blocks approval; WARN flags but allows approval. Changes save instantly.</p>
+      <div class="rule-config-list" id="rule-config-list"></div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header"><span class="section-title">System Prompts (Read-Only)</span></div>
+    <div class="section-body">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>Call 1 — Draft Generator</label>
+        <div class="draft-box" id="prompt1-preview" style="font-size:12px; color:var(--muted); max-height:180px; overflow-y:auto;"></div>
+      </div>
+      <div class="form-group">
+        <label>Call 2 — Rules Check</label>
+        <div class="draft-box" id="prompt2-preview" style="font-size:12px; color:var(--muted); max-height:180px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- DETAIL MODAL -->
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Document Detail</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const RULES = [
+  { id: 'swppp', label: 'SWPPP entry included (stormwater)', severity: 'fail',  enabled: true,  docTypes: ['Daily Log', 'Compliance Alert'] },
+  { id: 'weather', label: 'Weather conditions documented',    severity: 'warn',  enabled: true,  docTypes: ['Daily Log'] },
+  { id: 'crew_count', label: 'Crew count / headcount noted',  severity: 'warn',  enabled: true,  docTypes: ['Daily Log'] },
+  { id: 'equipment', label: 'Equipment on site listed',        severity: 'warn',  enabled: true,  docTypes: ['Daily Log'] },
+  { id: 'submittal_code', label: 'Submittal code referenced',  severity: 'fail',  enabled: true,  docTypes: ['RFI'] },
+  { id: 'spec_section', label: 'Spec section number cited',    severity: 'fail',  enabled: true,  docTypes: ['RFI', 'NCR'] },
+  { id: 'response_req', label: 'Response required by date set', severity: 'warn', enabled: true,  docTypes: ['RFI'] },
+  { id: 'safety_corrective', label: 'Corrective action stated', severity: 'fail', enabled: true,  docTypes: ['Safety Observation', 'NCR', 'Compliance Alert'] },
+  { id: 'inspector', label: 'Inspector name / agency noted',   severity: 'warn',  enabled: true,  docTypes: ['Daily Log', 'Compliance Alert'] },
+  { id: 'job_number', label: 'Job number present in doc',      severity: 'fail',  enabled: true,  docTypes: ['Daily Log','RFI','NCR','Compliance Alert','Safety Observation'] },
+];
+
+let data = { queue: [], history: [] };
+let currentDraft = null;
+let currentFlags = null;
+
+function save() { localStorage.setItem('ruppert_pm', JSON.stringify({ data, rules: RULES.map(r=>({id:r.id,enabled:r.enabled})) })); }
+
+function load() {
+  const raw = localStorage.getItem('ruppert_pm');
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    if (saved.data) data = saved.data;
+    if (saved.rules) {
+      saved.rules.forEach(sr => { const r = RULES.find(x=>x.id===sr.id); if(r) r.enabled = sr.enabled; });
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════
+// PROMPTS
+// ═══════════════════════════════════════════
+function getDraftPrompt(docType) {
+  const templates = {
+    'Daily Log': `Format the field note into a professional Construction Daily Log.
+
+Structure:
+PROJECT: [job number and name]
+DATE: [date]
+SUBMITTED BY: [name and title]
+WEATHER: [conditions, temp]
+CREW: [headcount and trades on site]
+EQUIPMENT ON SITE: [list]
+WORK PERFORMED TODAY:
+- [bullet points of work activities]
+MATERIALS RECEIVED: [any deliveries]
+INSPECTIONS: [inspector name, agency, items inspected, result]
+ISSUES / RFIs GENERATED: [problems, questions raised]
+SWPPP NOTE: [stormwater protection measures active today]
+SAFETY: [incidents, observations, toolbox topics]
+TOMORROW'S PLAN: [planned work]
+
+Fill in every section. If a field isn't in the note, write "Not reported." Keep language concise and professional.`,
+
+    'RFI': `Format the field note into a professional Request for Information (RFI).
+
+Structure:
+RFI NO: [auto-assign: RFI-[YYYYMMDD]-001]
+PROJECT: [job number and name]
+DATE SUBMITTED: [date]
+SUBMITTED BY: [name and title]
+PRIORITY: [High / Medium / Low — infer from urgency in note]
+SPEC SECTION: [cite spec section if mentioned, else flag as missing]
+SUBMITTAL CODE: [reference submittal code if mentioned]
+QUESTION / CLARIFICATION REQUESTED:
+[Clear, specific question derived from the field note]
+LOCATION / AREA AFFECTED: [where on site]
+IMPACT IF NOT RESOLVED: [schedule, safety, cost impact]
+RESPONSE REQUIRED BY: [date if mentioned, else suggest 5 business days]
+ATTACHMENTS: [sketches, photos referenced]
+
+Use professional RFI language. Be specific and unambiguous.`,
+
+    'Compliance Alert': `Format the field note into a Compliance Alert.
+
+Structure:
+ALERT NO: [CA-[YYYYMMDD]-001]
+PROJECT: [job number and name]
+DATE: [date]
+REPORTED BY: [name and title]
+ALERT TYPE: [SWPPP / OSHA / Agency / Permit Condition]
+CONDITION OBSERVED: [describe the non-compliant condition clearly]
+REGULATORY REFERENCE: [cite regulation, permit condition, spec section]
+LOCATION ON SITE: [specific location]
+IMMEDIATE ACTION TAKEN: [what was done on the spot]
+CORRECTIVE ACTION REQUIRED: [what must be done to achieve compliance]
+RESPONSIBLE PARTY: [who must act]
+TARGET COMPLETION DATE: [date]
+INSPECTOR / AGENCY NOTIFIED: [name, agency]
+
+Be specific and factual. Avoid ambiguous language.`,
+
+    'NCR': `Format the field note into a Non-Conformance Report (NCR).
+
+Structure:
+NCR NO: [NCR-[YYYYMMDD]-001]
+PROJECT: [job number and name]
+DATE: [date]
+REPORTED BY: [name and title]
+SPEC SECTION: [cite spec section — required]
+ITEM OF NON-CONFORMANCE: [describe what does not meet contract requirements]
+LOCATION / DRAWING REF: [where on drawings, grid line, station]
+CAUSE (if known): [workmanship / material / design / other]
+DISPOSITION OPTIONS: [Use As Is / Repair / Replace / Reject — recommend one]
+CORRECTIVE ACTION: [specific steps to resolve]
+PREVENTIVE ACTION: [how to prevent recurrence]
+VERIFICATION METHOD: [how will compliance be confirmed]
+
+Use formal NCR language aligned with project QC plan.`,
+
+    'Safety Observation': `Format the field note into a Safety Observation Report.
+
+Structure:
+OBSERVATION NO: [SO-[YYYYMMDD]-001]
+PROJECT: [job number and name]
+DATE: [date]
+OBSERVED BY: [name and title]
+TYPE: [Unsafe Act / Unsafe Condition / Near Miss / Positive Observation]
+LOCATION: [specific area on site]
+DESCRIPTION OF OBSERVATION: [factual description of what was seen]
+PERSONS INVOLVED: [trade, number of workers — no names unless volunteered]
+IMMEDIATE CORRECTIVE ACTION: [what was done on the spot]
+FOLLOW-UP REQUIRED: [yes/no, description]
+ROOT CAUSE: [infer if possible: training / awareness / procedure / equipment]
+PREVENTIVE MEASURE: [recommended change to prevent recurrence]
+
+Be specific and non-punitive in language. Focus on hazard, not blame.`
+  };
+  return templates[docType] || templates['Daily Log'];
+}
+
+function getRulesPrompt(docType, activeRules) {
+  const applicable = activeRules.filter(r => r.enabled && r.docTypes.includes(docType));
+  if (!applicable.length) return null;
+  const ruleList = applicable.map(r => `- ${r.id} (${r.severity.toUpperCase()}): ${r.label}`).join('\n');
+
+  return `You are a construction compliance checker for Ruppert Inc., a GC in Truckee, CA specializing in earthwork, paving, and government projects.
+
+Review the draft document below. Check each rule and return ONLY a valid JSON array — no markdown, no explanation, no backticks.
+
+RULES TO CHECK:
+${ruleList}
+
+For each rule, return:
+{ "id": "<rule_id>", "result": "pass" | "fail" | "warn", "note": "<brief explanation, max 100 chars>" }
+
+Return an array of all rule checks. If a rule is not applicable to this document, return "pass" with note "N/A for this doc type."
+
+Return ONLY the JSON array.`;
+}
+
+// ═══════════════════════════════════════════
+// PIPELINE
+// ═══════════════════════════════════════════
+async function runPipeline() {
+  const docType = document.getElementById('doc-type').value;
+  const jobNum  = document.getElementById('job-number').value.trim() || 'Not specified';
+  const docDate = document.getElementById('doc-date').value || new Date().toISOString().split('T')[0];
+  const submittedBy = document.getElementById('submitted-by').value.trim() || 'Field Crew';
+  const fieldNote = document.getElementById('field-note').value.trim();
+
+  if (!fieldNote) { setRunStatus('Enter a field note first.', 'var(--red)'); return; }
+
+  const runBtn = document.getElementById('run-btn');
+  runBtn.disabled = true;
+  currentDraft = null; currentFlags = null;
+
+  // Reset pipeline UI
+  ['input','draft','rules','review'].forEach(s => setStep(s, '', 'Waiting'));
+  setStep('input', 'active', 'Packaging input…');
+  document.getElementById('draft-section').style.display = 'none';
+  document.getElementById('rules-section').style.display = 'none';
+  document.getElementById('action-section').style.display = 'none';
+
+  const userContent = `JOB: ${jobNum}\nDATE: ${docDate}\nSUBMITTED BY: ${submittedBy}\n\nFIELD NOTE:\n${fieldNote}`;
+
+  // ── CALL 1: DRAFT ──
+  setStep('input', 'done', 'Complete');
+  setStep('draft', 'active', 'Generating…');
+  setRunStatus('<span class="spinner"></span> Call 1 — drafting document…');
+  document.getElementById('draft-section').style.display = 'block';
+  document.getElementById('draft-output').textContent = 'Generating draft…';
+
+  let draft;
+  try {
+    const r1 = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: getDraftPrompt(docType),
+        messages: [{ role: 'user', content: `Create a ${docType} from this field information:\n\n${userContent}` }]
+      })
+    });
+    if (!r1.ok) { const e = await r1.json().catch(()=>({})); throw new Error(e.error?.message || `HTTP ${r1.status}`); }
+    const d1 = await r1.json();
+    draft = (d1.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    document.getElementById('draft-output').textContent = draft;
+    currentDraft = { docType, jobNum, docDate, submittedBy, fieldNote, draft };
+    setStep('draft', 'done', 'Complete');
+  } catch(err) {
+    setStep('draft', 'error', err.message);
+    setRunStatus('✕ Draft failed: ' + err.message, 'var(--red)');
+    runBtn.disabled = false; return;
+  }
+
+  // ── CALL 2: RULES ──
+  setStep('rules', 'active', 'Checking…');
+  setRunStatus('<span class="spinner"></span> Call 2 — running compliance rules…');
+  document.getElementById('rules-section').style.display = 'block';
+
+  const rulesPrompt = getRulesPrompt(docType, RULES);
+  let flags = [];
+
+  if (rulesPrompt) {
+    try {
+      const r2 = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: rulesPrompt,
+          messages: [{ role: 'user', content: `Check this ${docType}:\n\n${draft}` }]
+        })
+      });
+      if (!r2.ok) { const e = await r2.json().catch(()=>({})); throw new Error(e.error?.message || `HTTP ${r2.status}`); }
+      const d2 = await r2.json();
+      const raw2 = (d2.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+      const clean2 = raw2.replace(/```json|```/gi,'').trim();
+      flags = JSON.parse(clean2);
+      if (!Array.isArray(flags)) flags = [];
+    } catch(err) {
+      flags = [{ id: 'parse_error', result: 'warn', note: 'Rules check parse error: ' + err.message }];
+    }
+  } else {
+    flags = [{ id: 'no_rules', result: 'pass', note: 'No rules configured for this doc type.' }];
+  }
+
+  currentFlags = flags;
+  renderFlags(flags, docType);
+  setStep('rules', 'done', 'Complete');
+
+  // ── REVIEW ──
+  setStep('review', 'active', 'Your turn');
+  const failCount = flags.filter(f => f.result === 'fail').length;
+  const warnCount = flags.filter(f => f.result === 'warn').length;
+  document.getElementById('action-section').style.display = 'block';
+  document.getElementById('action-summary').textContent =
+    failCount > 0
+      ? `${failCount} FAIL flag${failCount>1?'s':''} — review before approving`
+      : warnCount > 0
+      ? `${warnCount} warning${warnCount>1?'s':''} — approve with awareness`
+      : 'All rules passed — safe to approve';
+
+  const approveBtn = document.getElementById('approve-btn');
+  if (failCount > 0) {
+    approveBtn.textContent = '⚠ Approve Anyway';
+    approveBtn.className = 'btn btn-danger';
+  } else {
+    approveBtn.textContent = '✓ Approve → Queue';
+    approveBtn.className = 'btn btn-green';
+  }
+
+  setRunStatus('Pipeline complete.', 'var(--green)');
+  runBtn.disabled = false;
+}
+
+function setStep(id, state, statusText) {
+  const el = document.getElementById('step-' + id);
+  if (!el) return;
+  el.className = 'pipeline-step' + (state ? ' ' + state : '');
+  el.querySelector('.step-status').textContent = statusText;
+}
+
+function setRunStatus(html, color) {
+  const el = document.getElementById('run-status');
+  el.innerHTML = html;
+  el.style.color = color || 'var(--muted)';
+}
+
+function renderFlags(flags, docType) {
+  const list = document.getElementById('flags-list');
+  const applicable = RULES.filter(r => r.enabled && r.docTypes.includes(docType));
+
+  if (!flags.length) { list.innerHTML = '<p style="color:var(--muted);font-size:13px;">No rules applicable.</p>'; return; }
+
+  const icons = { pass: '✓', fail: '✕', warn: '⚠' };
+  list.innerHTML = flags.map(f => {
+    const rule = applicable.find(r => r.id === f.id);
+    return `<div class="flag-item ${f.result}">
+      <span class="flag-icon">${icons[f.result] || '?'}</span>
+      <span class="flag-text">${f.note || f.id}
+        ${rule ? `<span class="flag-code">${f.id} · ${rule.severity.toUpperCase()}</span>` : ''}
+      </span>
+    </div>`;
+  }).join('');
+
+  const fails = flags.filter(f=>f.result==='fail').length;
+  const warns = flags.filter(f=>f.result==='warn').length;
+  const passes = flags.filter(f=>f.result==='pass').length;
+  const badge = document.getElementById('rules-result-badge');
+  if (fails > 0) badge.innerHTML = `<span class="badge badge-flagged">${fails} Fail · ${warns} Warn</span>`;
+  else if (warns > 0) badge.innerHTML = `<span class="badge badge-pending">${warns} Warning${warns>1?'s':''}</span>`;
+  else badge.innerHTML = `<span class="badge badge-pass">All Passed</span>`;
+}
+
+// ═══════════════════════════════════════════
+// APPROVE / REJECT
+// ═══════════════════════════════════════════
+function approveDoc() {
+  if (!currentDraft) return;
+  const doc = {
+    id: uid(),
+    ...currentDraft,
+    flags: currentFlags || [],
+    status: 'Approved',
+    approvedAt: new Date().toISOString(),
+    rejectNote: ''
+  };
+  data.queue.push(doc);
+  save(); updateBadges();
+  alert('✓ Document approved and added to Review Queue.');
+  clearForm();
+  switchTab('queue');
+}
+
+function toggleRejectNote() {
+  const wrap = document.getElementById('reject-wrap');
+  wrap.classList.toggle('open');
+}
+
+function rejectDoc() {
+  if (!currentDraft) return;
+  const note = document.getElementById('reject-note').value.trim();
+  const doc = {
+    id: uid(),
+    ...currentDraft,
+    flags: currentFlags || [],
+    status: 'Rejected',
+    rejectedAt: new Date().toISOString(),
+    rejectNote: note
+  };
+  data.history.push(doc);
+  save(); updateBadges();
+  alert('✕ Document rejected and moved to History.');
+  clearForm();
+  switchTab('history');
+}
+
+// ═══════════════════════════════════════════
+// QUEUE TAB
+// ═══════════════════════════════════════════
+function renderQueue() {
+  const filter = document.getElementById('queue-filter').value;
+  let docs = data.queue;
+  if (filter !== 'all') docs = docs.filter(d => d.docType === filter);
+  docs = docs.slice().reverse();
+
+  const tbody = document.getElementById('queue-tbody');
+  const empty = document.getElementById('queue-empty');
+
+  if (!docs.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = docs.map(doc => {
+    const fails = (doc.flags||[]).filter(f=>f.result==='fail').length;
+    const warns = (doc.flags||[]).filter(f=>f.result==='warn').length;
+    const flagBadge = fails > 0
+      ? `<span class="badge badge-flagged">${fails}F ${warns}W</span>`
+      : warns > 0
+      ? `<span class="badge badge-pending">${warns}W</span>`
+      : `<span class="badge badge-pass">Pass</span>`;
+    const typeBadge = docTypeBadge(doc.docType);
+    return `<tr>
+      <td>${doc.docDate || '—'}</td>
+      <td>${typeBadge}</td>
+      <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${doc.jobNum || '—'}</td>
+      <td style="color:var(--muted);">${doc.submittedBy || '—'}</td>
+      <td>${flagBadge}</td>
+      <td><span class="badge badge-approved">Approved</span></td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="openDetail('queue','${doc.id}')">View</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:4px;" onclick="removeFromQueue('${doc.id}')">Filed</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function removeFromQueue(id) {
+  if (!confirm('Mark as filed? This will copy the document to clipboard and open your email client.')) return;
+  const idx = data.queue.findIndex(d=>d.id===id);
+  if (idx === -1) return;
+  const doc = data.queue.splice(idx, 1)[0];
+  doc.status = 'Filed';
+  doc.filedAt = new Date().toISOString();
+  data.history.push(doc);
+  save(); updateBadges(); renderQueue(); renderHistory();
+  sendFiledEmail(doc);
+}
+
+function sendFiledEmail(doc) {
+  const TO = 'jakk@ruppertinc.com';
+  const fails = (doc.flags||[]).filter(f=>f.result==='fail').length;
+  const warns = (doc.flags||[]).filter(f=>f.result==='warn').length;
+  const passes = (doc.flags||[]).filter(f=>f.result==='pass').length;
+
+  const flagSummary = (doc.flags||[]).length
+    ? `COMPLIANCE FLAGS: ${fails} Fail · ${warns} Warn · ${passes} Pass\n` +
+      (doc.flags||[]).map(f => {
+        const icon = f.result === 'pass' ? '✓' : f.result === 'fail' ? '✕' : '⚠';
+        return `  ${icon} [${f.id.toUpperCase()}] ${f.note||''}`;
+      }).join('\n')
+    : 'COMPLIANCE FLAGS: None';
+
+  const rejectSection = doc.rejectNote
+    ? `\nREJECTION NOTE:\n${doc.rejectNote}\n`
+    : '';
+
+  const body =
+`RUPPERT INC — PM DOCUMENT FILING NOTICE
+========================================
+Type:         ${doc.docType}
+Job:          ${doc.jobNum || 'Not specified'}
+Date:         ${doc.docDate || 'Not specified'}
+Submitted By: ${doc.submittedBy || 'Not specified'}
+Filed At:     ${new Date(doc.filedAt).toLocaleString()}
+Doc ID:       ${doc.id}
+
+----------------------------------------
+${flagSummary}
+${rejectSection}
+----------------------------------------
+AI DRAFT:
+${doc.draft || 'No draft available.'}
+
+----------------------------------------
+ORIGINAL FIELD NOTE:
+${doc.fieldNote || 'No field note recorded.'}
+
+========================================
+Ruppert PM Dashboard · Truckee CA`;
+
+  // 1. Copy to clipboard
+  navigator.clipboard.writeText(body).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = body; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  });
+
+  // 2. Open mailto
+  const subject = encodeURIComponent(`[${doc.docType}] ${doc.jobNum || 'No Job'} — ${doc.docDate || 'No Date'}`);
+  const bodyEncoded = encodeURIComponent(body.substring(0, 1800));
+  const mailtoLink = `mailto:${TO}?subject=${subject}&body=${bodyEncoded}`;
+  const a = document.createElement('a');
+  a.href = mailtoLink; a.target = '_blank';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+  // 3. Toast confirmation
+  showToast('📋 Copied to clipboard · 📧 Email client opening…');
+}
+
+// ═══════════════════════════════════════════
+// HISTORY TAB
+// ═══════════════════════════════════════════
+function renderHistory() {
+  const filter = document.getElementById('hist-filter').value;
+  let docs = data.history;
+  if (filter !== 'all') docs = docs.filter(d => d.status === filter);
+  docs = docs.slice().reverse();
+
+  const tbody = document.getElementById('history-tbody');
+  const empty = document.getElementById('history-empty');
+
+  if (!docs.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = docs.map(doc => {
+    const fails = (doc.flags||[]).filter(f=>f.result==='fail').length;
+    const warns = (doc.flags||[]).filter(f=>f.result==='warn').length;
+    const flagBadge = fails > 0 ? `<span class="badge badge-flagged">${fails}F</span>` : warns > 0 ? `<span class="badge badge-pending">${warns}W</span>` : `<span class="badge badge-pass">Pass</span>`;
+    const statusBadge = doc.status === 'Rejected' ? 'badge-rejected' : doc.status === 'Filed' ? 'badge-approved' : 'badge-approved';
+    return `<tr>
+      <td>${doc.docDate || '—'}</td>
+      <td>${docTypeBadge(doc.docType)}</td>
+      <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${doc.jobNum || '—'}</td>
+      <td><span class="badge ${statusBadge}">${doc.status}</span></td>
+      <td>${flagBadge}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openDetail('history','${doc.id}')">View</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function clearHistory() {
+  if (!confirm('Clear all history? This cannot be undone.')) return;
+  data.history = []; save(); updateBadges(); renderHistory();
+}
+
+// ═══════════════════════════════════════════
+// DETAIL MODAL
+// ═══════════════════════════════════════════
+function openDetail(source, id) {
+  const doc = (source === 'queue' ? data.queue : data.history).find(d => d.id === id);
+  if (!doc) return;
+
+  document.getElementById('modal-title').textContent = `${doc.docType} — ${doc.jobNum || 'No Job'}`;
+
+  const fails = (doc.flags||[]).filter(f=>f.result==='fail').length;
+  const warns = (doc.flags||[]).filter(f=>f.result==='warn').length;
+  const icons = { pass: '✓', fail: '✕', warn: '⚠' };
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="meta-row">
+      <div class="meta-item"><label>Date</label><span>${doc.docDate||'—'}</span></div>
+      <div class="meta-item"><label>Type</label><span>${doc.docType}</span></div>
+      <div class="meta-item"><label>Job</label><span>${doc.jobNum||'—'}</span></div>
+      <div class="meta-item"><label>By</label><span>${doc.submittedBy||'—'}</span></div>
+      <div class="meta-item"><label>Status</label><span>${doc.status}</span></div>
+    </div>
+    ${doc.rejectNote ? `<div style="background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.2); border-radius:3px; padding:10px 12px; margin-bottom:16px; font-size:13px; color:#f1948a;"><strong>Rejection note:</strong> ${doc.rejectNote}</div>` : ''}
+    <div class="form-group" style="margin-bottom:16px;">
+      <label style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">AI Draft</label>
+      <div class="draft-box" style="font-size:12px; max-height:280px; overflow-y:auto;">${(doc.draft||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+    </div>
+    ${(doc.flags||[]).length ? `
+    <div class="rules-panel">
+      <h4>Rules Check — ${fails} Fail · ${warns} Warn · ${(doc.flags.filter(f=>f.result==='pass')).length} Pass</h4>
+      ${doc.flags.map(f=>`<div class="rule-row"><span class="rule-check">${icons[f.result]||'?'}</span><span style="font-size:13px;">${f.note||f.id}</span><span style="margin-left:auto; font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted);">${f.id}</span></div>`).join('')}
+    </div>` : ''}
+    <div style="margin-top:16px;">
+      <label style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;">Original Field Note</label>
+      <div class="draft-box" style="font-size:12px; color:var(--muted); max-height:120px; overflow-y:auto;">${(doc.fieldNote||'').replace(/</g,'&lt;')}</div>
+    </div>
+  `;
+
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('detail-modal').classList.remove('open'); }
+document.getElementById('detail-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+// ═══════════════════════════════════════════
+// RULES CONFIG TAB
+// ═══════════════════════════════════════════
+function renderRulesConfig() {
+  const list = document.getElementById('rule-config-list');
+  list.innerHTML = RULES.map(r => `
+    <div class="rule-config-item">
+      <input type="checkbox" id="rule-${r.id}" ${r.enabled?'checked':''} onchange="toggleRule('${r.id}', this.checked)">
+      <label for="rule-${r.id}">${r.label} <span style="color:var(--muted);font-size:11px;">— ${r.docTypes.join(', ')}</span></label>
+      <span class="rule-severity sev-${r.severity}">${r.severity}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('prompt1-preview').textContent = getDraftPrompt('Daily Log');
+  document.getElementById('prompt2-preview').textContent = getRulesPrompt('Daily Log', RULES) || 'No rules enabled.';
+}
+
+function toggleRule(id, val) {
+  const r = RULES.find(x => x.id === id);
+  if (r) { r.enabled = val; save(); }
+}
+
+// ═══════════════════════════════════════════
+// EXPORT CSV
+// ═══════════════════════════════════════════
+function exportQueueCSV() {
+  const rows = [['Date','Type','Job','By','Flags Fail','Flags Warn','Status','Draft (first 200 chars)']];
+  data.queue.forEach(d => {
+    const fails = (d.flags||[]).filter(f=>f.result==='fail').length;
+    const warns = (d.flags||[]).filter(f=>f.result==='warn').length;
+    rows.push([d.docDate,d.docType,d.jobNum,d.submittedBy,fails,warns,d.status,(d.draft||'').substring(0,200).replace(/\n/g,' ')]);
+  });
+  downloadCSV(rows, 'ruppert_pm_queue.csv');
+}
+
+function exportHistoryCSV() {
+  const rows = [['Date','Type','Job','Status','Fails','Warns','Reject Note']];
+  data.history.forEach(d => {
+    const fails = (d.flags||[]).filter(f=>f.result==='fail').length;
+    const warns = (d.flags||[]).filter(f=>f.result==='warn').length;
+    rows.push([d.docDate,d.docType,d.jobNum,d.status,fails,warns,d.rejectNote||'']);
+  });
+  downloadCSV(rows, 'ruppert_pm_history.csv');
+}
+
+function downloadCSV(rows, filename) {
+  const csv = rows.map(r => r.map(v => '"' + String(v||'').replace(/"/g,'""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = filename; a.click();
+}
+
+// ═══════════════════════════════════════════
+// UI UTILS
+// ═══════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'queue') renderQueue();
+  if (name === 'history') renderHistory();
+  if (name === 'rules') renderRulesConfig();
+}
+
+function clearForm() {
+  document.getElementById('field-note').value = '';
+  document.getElementById('job-number').value = '';
+  document.getElementById('submitted-by').value = '';
+  document.getElementById('doc-date').value = '';
+  document.getElementById('reject-note').value = '';
+  document.getElementById('reject-wrap').classList.remove('open');
+  document.getElementById('draft-section').style.display = 'none';
+  document.getElementById('rules-section').style.display = 'none';
+  document.getElementById('action-section').style.display = 'none';
+  ['input','draft','rules','review'].forEach(s => setStep(s, '', 'Waiting'));
+  setStep('input', '', 'Fill form below');
+  setRunStatus('');
+  currentDraft = null; currentFlags = null;
+}
+
+function updateBadges() {
+  document.getElementById('badge-queue').textContent = data.queue.length;
+  document.getElementById('badge-history').textContent = data.history.length;
+  const pending = data.queue.filter(d=>d.status==='Approved').length;
+  const approved = data.history.filter(d=>d.status==='Filed').length;
+  const rejected = data.history.filter(d=>d.status==='Rejected').length;
+  document.getElementById('hdr-pending').textContent = pending + ' Pending';
+  document.getElementById('hdr-approved').textContent = approved + ' Approved';
+  document.getElementById('hdr-rejected').textContent = rejected + ' Rejected';
+}
+
+function docTypeBadge(type) {
+  const map = { 'Daily Log':'badge-daily','RFI':'badge-rfi','Compliance Alert':'badge-alert','NCR':'badge-rfi','Safety Observation':'badge-alert' };
+  return `<span class="badge ${map[type]||'badge-daily'}">${type}</span>`;
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+load();
+document.getElementById('doc-date').value = new Date().toISOString().split('T')[0];
+updateBadges();
+renderRulesConfig();
+</script>
+</body>
+</html>
